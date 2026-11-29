@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12577a">
+  <meta name="description" content="教师班课前课后心情天气问卷。姓名留空可自行填写，支持统计、CSV 导出和本机备份。">
+  <title>教师班心情气象站</title>
+  <script src="https://cdn.tailwindcss.com" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#163245;background:#f3f7fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}[hidden]{display:none!important}
+    button:focus-visible,input:focus-visible{outline:3px solid #f8b74f;outline-offset:3px}h1,h2,h3,p{margin:0}
+    .shell{max-width:1240px;margin:0 auto;padding:0 24px}.header{background:linear-gradient(125deg,#123149,#12577a 65%,#187e83);color:white}
+    .header-inner{padding-top:32px;padding-bottom:29px}.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+    .brand{display:flex;gap:14px;align-items:center}.brand-icon{display:grid;place-items:center;width:53px;height:53px;border-radius:15px;background:#ffffff2b;font-size:30px}
+    .brand h1{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.03em}.brand p{color:#d8edf5;margin-top:4px;font-size:15px}
+    .header-badge{background:#ffffff1f;border:1px solid #ffffff42;border-radius:999px;padding:10px 15px;font-size:14px;font-weight:700}
+    .tabs{display:flex;gap:6px;background:#ffffff1c;border:1px solid #ffffff24;border-radius:15px;padding:5px;margin-top:27px}
+    .tab{flex:1;background:transparent;border:0;border-radius:11px;padding:13px 9px;color:#e4f4f7;font-weight:700;font-size:15px}
+    .tab[aria-selected=true]{background:#fff;color:#12577a;box-shadow:0 5px 18px #061d3133}.tab small{font-size:12px;opacity:.8;margin-left:5px}
+    main.shell{padding-top:26px;padding-bottom:50px}.intro{background:#e8f5f6;color:#245c6b;border:1px solid #cce8ea;padding:14px 18px;border-radius:14px;line-height:1.7;font-size:14px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:19px;margin-top:20px}.panel{background:#fff;border:1px solid #dfe9ee;border-radius:18px;padding:24px;box-shadow:0 8px 25px #24435b08}
+    .panel h2{font-size:21px;font-weight:800;letter-spacing:-.025em}.panel h3{font-size:18px;font-weight:750}.eyebrow{color:#0f7890;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:800;margin-bottom:6px}
+    .muted{color:#607987;font-size:14px;line-height:1.75}.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;background:#eaf5fa;color:#12617a;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:750;white-space:nowrap}
+    .bar{background:#e9f0f4;border-radius:999px;height:8px;overflow:hidden;margin-top:19px}.bar>span{display:block;height:100%;width:0;background:#15a58d;transition:width .2s}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.btn{border-radius:10px;border:1px solid #cddce3;background:white;color:#1d5b70;padding:10px 13px;font-size:14px;font-weight:700;min-height:42px}
+    .btn:hover:not(:disabled){background:#f2f9fa}.btn.primary{background:#13749a;color:white;border-color:#13749a}.btn.primary:hover:not(:disabled){background:#0e617f}.btn.danger{color:#af3645;border-color:#f0ccd2;background:#fff8f8}
+    .seat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:19px;max-height:570px;overflow:auto;padding:3px}
+    .seat{background:#f8fafb;border:1.5px solid #dfe8ec;border-radius:12px;padding:10px 7px;min-height:70px;text-align:left;color:#254356;min-width:0}
+    .seat:hover{background:#eef8fa;border-color:#a9d4dd}.seat[aria-pressed=true]{border-color:#1480a5;box-shadow:0 0 0 2px #9ad8e8;background:#f0fbff}
+    .seat.done{background:#ebfbf4;border-color:#a7e4cb}.seat strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .seat small{display:block;color:#668190;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat.done small{color:#168263}
+    .legend{margin-top:16px;color:#637c89;font-size:13px;line-height:1.7}.name-row{margin-top:19px}.name-row label{display:block;font-size:14px;font-weight:750;color:#29495a;margin-bottom:8px}
+    .name-input{width:100%;border:1px solid #b9cbd5;border-radius:11px;background:white;padding:12px 14px;font-size:16px;color:#12354a}.name-note{color:#68828d;font-size:13px;margin-top:7px;line-height:1.6}
+    .weather-grid{display:grid;gap:10px;margin-top:21px}.weather-card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1.5px solid #dee8ed;border-radius:14px;padding:12px 15px;background:#f9fbfc;color:#1b3a4c}
+    .weather-card:hover{border-color:#5db5be;transform:translateY(-1px)}.weather-card[aria-pressed=true]{border-color:#1586a0;box-shadow:0 0 0 2px #b9e7ed}
+    .weather-card[data-value="1"]{background:#f1f5f9}.weather-card[data-value="2"]{background:#f7f8fa}.weather-card[data-value="3"]{background:#f0f9ff}
+    .weather-card[data-value="4"]{background:#fff9ed}.weather-card[data-value="5"]{background:linear-gradient(90deg,#fff0f6,#fff8e4,#eafbff)}
+    .weather-emoji{font-size:30px;display:grid;place-items:center;width:46px;height:46px;background:#ffffffa8;border-radius:11px;flex-shrink:0}.weather-name{font-size:16px;font-weight:800}.weather-desc{font-size:13px;color:#647c89;margin-top:2px}.weather-status{margin-left:auto;color:#16728b;font-size:13px;font-weight:700;white-space:nowrap}
+    .tip{margin-top:18px;border:1px solid #cce8ea;background:#effafa;color:#235d69;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.7}
+    .stats-head{display:flex;justify-content:space-between;align-items:flex-start;gap:17px;flex-wrap:wrap}.stats-head .tools{margin-top:0}
+    .metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin:18px 0}.metric{background:white;border:1px solid #dfe9ee;border-radius:15px;padding:16px}.metric strong{display:block;font-size:28px;margin:7px 0 4px}.metric .muted{font-size:13px}.metric small{font-size:12px;color:#708692}.up{color:#0a8a63}.down{color:#b94052}.same{color:#13749a}
+    .charts{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.chart-wrap{height:295px;margin-top:18px;position:relative}.table-wrap{overflow:auto;margin-top:15px;max-height:560px}
+    table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;white-space:nowrap}td,th{padding:11px 12px;border-bottom:1px solid #e8eff2}th{background:#f0f6f8;color:#526d7a;font-weight:750;position:sticky;top:0;z-index:1}tbody tr:hover{background:#f8fbfc}
+    .section-gap{margin-top:18px}.empty{padding:13px 2px;color:#68818f;font-size:14px}.footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:25px;color:#637e8b;font-size:13px;line-height:1.7}
+    .warning{border-radius:12px;border:1px solid #f6cf96;background:#fff9e9;color:#825319;padding:12px 15px;font-size:14px;line-height:1.7;margin-bottom:16px}
+    .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:20;background:#14374b;color:white;padding:12px 17px;border-radius:10px;box-shadow:0 12px 28px #001a2938;font-size:14px;max-width:90vw}
+    dialog{border:1px solid #d4e2e9;border-radius:18px;padding:25px;width:min(480px,calc(100vw - 28px));color:#173649;box-shadow:0 25px 90px #10283848}dialog::backdrop{background:#0d26399c}dialog h2{font-size:20px;font-weight:800}
+    .dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:23px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:1020px){.layout,.charts{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.seat-grid{max-height:none}}
+    @media(max-width:650px){.shell{padding-left:14px;padding-right:14px}.header-inner{padding-top:24px}.brand-icon{width:45px;height:45px;font-size:25px}.brand h1{font-size:23px}.brand p{font-size:13px}.tabs{margin-top:21px}.tab{font-size:13px;padding:11px 4px}.tab small{display:block;margin:2px 0 0}.panel{padding:17px}.seat-grid{grid-template-columns:repeat(4,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}.stats-head .tools{margin-top:14px}.weather-card{padding:11px}.weather-emoji{font-size:27px;width:40px;height:40px}.weather-status{font-size:12px}}
+    @media(max-width:380px){.seat-grid{grid-template-columns:repeat(3,1fr)}.tab{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+<header class="header"><div class="shell header-inner">
+  <div class="topline"><div class="brand"><span class="brand-icon" aria-hidden="true">🌤️</span><div><h1>教师班心情气象站</h1><p>一节课的前后，看看我们的心情天气如何变化</p></div></div><span id="capacity-badge" class="header-badge">1 个教师班 · 38 个空白席位</span></div>
+  <nav class="tabs" role="tablist" aria-label="问卷阶段">
+    <button id="tab-pre" class="tab" role="tab" data-tab="pre" aria-controls="collect-view" aria-selected="true">🔔 课前收集 <small id="badge-pre">0/38</small></button>
+    <button id="tab-post" class="tab" role="tab" data-tab="post" aria-controls="collect-view" aria-selected="false" tabindex="-1">🎉 课后收集 <small id="badge-post">0/38</small></button>
+    <button id="tab-stats" class="tab" role="tab" data-tab="stats" aria-controls="stats-view" aria-selected="false" tabindex="-1">📊 数据统计</button>
+  </nav>
+</div></header>
+<main class="shell">
+  <div id="storage-warning" class="warning" role="alert" hidden></div>
+  <p class="intro">老师姓名预设为空白。点击席位后可自行填写姓名并选择心情；课后继续选择同一个席位，才能正确比较前后变化。</p>
+  <section id="collect-view" role="tabpanel" aria-labelledby="tab-pre">
+    <div class="layout">
+      <section class="panel" aria-label="教师席位"><div class="eyebrow">教师名单</div><div class="headrow"><div><h2 id="phase-heading">课前 · 选择老师</h2><p class="muted" style="margin-top:5px">选中一个席位，填写姓名，记录心情。</p></div><span id="phase-progress" class="pill">0 / 38 已填</span></div>
+        <div class="bar" role="progressbar" id="phase-bar" aria-label="当前阶段填写进度" aria-valuemin="0" aria-valuemax="38" aria-valuenow="0"><span id="phase-bar-fill"></span></div>
+        <div class="tools"><button class="btn" id="add-seat" type="button">添加空白席位</button><button class="btn" id="remove-seat" type="button">减少末尾空白席位</button></div>
+        <div class="seat-grid" id="seat-grid" aria-label="老师席位"></div>
+        <p class="legend">绿色代表当前阶段已提交。再次点击已填席位可以改姓名或心情。最多 100 个席位。</p>
+      </section>
+      <section class="panel" aria-label="心情选择"><div class="eyebrow">记录心情</div><div class="headrow"><h2 id="selected-heading">1 号老师</h2><span id="choice-tag" class="pill">尚未选择</span></div>
+        <div class="name-row"><label for="teacher-name">老师姓名</label><input id="teacher-name" class="name-input" type="text" maxlength="40" autocomplete="off" placeholder="留空，上课时再填写"><p class="name-note">姓名会自动保存在本机浏览器中；课前与课后共用同一个姓名。</p></div>
+        <div class="weather-grid" id="weather-grid" aria-label="心情天气选项"></div>
+        <p class="tip" id="collect-tip">点击天气即保存，并自动选中下一位未填老师。</p>
+      </section>
+    </div>
+  </section>
+  <section id="stats-view" role="tabpanel" aria-labelledby="tab-stats" hidden>
+    <div class="panel"><div class="stats-head"><div><div class="eyebrow">教师班汇总</div><h2>课前与课后心情对比</h2><p class="muted" style="margin-top:5px">只对同一席位的两个阶段做配对统计。</p></div><div class="tools"><button class="btn primary" id="export-csv" type="button">导出 CSV 报表</button><button class="btn" id="export-backup" type="button">备份数据</button><button class="btn" id="import-backup" type="button">恢复备份</button><input id="backup-file" type="file" accept=".json,application/json" hidden><button class="btn danger" id="reset-data" type="button">重置所有数据</button></div></div></div>
+    <div id="metric-grid" class="metrics"></div>
+    <div class="charts"><section class="panel"><h3>五种天气的人数分布</h3><p class="muted" style="margin-top:5px">课前和课后同屏对比，未填不计入。</p><div class="chart-wrap" id="chart-wrap"><canvas id="weather-chart" role="img" aria-label="课前和课后各天气选项人数的分组柱状图"></canvas></div><p id="chart-error" class="warning" hidden>图表加载失败，请联网刷新；右侧人数表仍可查看。</p><p id="chart-empty" class="empty">尚无填写记录。</p></section>
+      <section class="panel"><h3>各天气人数</h3><p class="muted" style="margin-top:5px">比例以该阶段已填人数为分母。</p><div class="table-wrap"><table><thead><tr><th>天气</th><th>课前</th><th>课后</th></tr></thead><tbody id="distribution-body"></tbody></table></div><p id="paired-note" class="tip"></p></section></div>
+    <section class="panel section-gap"><div class="headrow"><div><h3>老师个人变化明细</h3><p class="muted" style="margin-top:5px">姓名空白的席位也会显示，方便核对漏填。</p></div><span id="detail-count" class="pill">38 个席位</span></div><div class="table-wrap"><table><thead><tr><th>席位</th><th>老师姓名</th><th>课前选择</th><th>课后选择</th><th>状态变化</th></tr></thead><tbody id="detail-body"></tbody></table></div></section>
+  </section>
+  <footer class="footer"><span id="save-status" role="status">数据保存在当前设备的浏览器中</span><span>同一设备、同一浏览器填写 · 调查结束后请导出 CSV 和数据备份</span></footer>
+</main>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-message" class="muted" style="margin-top:12px"></p><label id="confirm-label" for="confirm-input" class="muted" style="display:block;margin-top:16px" hidden>请输入“重置”以确认清空全部姓名和问卷记录</label><input id="confirm-input" class="name-input" style="margin-top:6px" autocomplete="off" hidden><div class="dialog-actions"><button id="confirm-cancel" class="btn" type="button">取消</button><button id="confirm-yes" class="btn danger" type="button">确认</button></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="warning">请启用 JavaScript 后填写问卷。</p></noscript>
+<script>
+'use strict';
+const STORAGE_KEY = 'teacher_weather_one_class_v1';
+const DEFAULT_SEATS = 38;
+const MAX_SEATS = 100;
+const WEATHER = [
+  {value:1,emoji:'⛈️',name:'暴风雨',desc:'焦虑、烦躁或压力很大'},
+  {value:2,emoji:'☁️',name:'多云',desc:'有些疲惫，提不起劲'},
+  {value:3,emoji:'⛅',name:'晴转多云',desc:'平静、普通，还算正常'},
+  {value:4,emoji:'☀️',name:'晴朗',desc:'开心、专注，状态不错'},
+  {value:5,emoji:'🌈',name:'彩虹',desc:'充满能量，收获满满'}
+];
+const $ = id => document.getElementById(id);
+const blankSeat = id => ({id,name:'',pre:null,post:null});
+const freshData = () => ({version:1,seats:Array.from({length:DEFAULT_SEATS},(_,i)=>blankSeat(i+1))});
+let data=freshData(),selected=1,tab='pre',chart=null,storageLocked=false,confirmAction=null,toastTimer=0;
+function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function validValue(v){return v===null||Number.isInteger(v)&&v>=1&&v<=5;}
+function validate(candidate){
+  if(!candidate||candidate.version!==1||!Array.isArray(candidate.seats)||candidate.seats.length<1||candidate.seats.length>MAX_SEATS)throw Error('备份结构不正确');
+  const seats=candidate.seats.map((seat,i)=>{
+    if(!seat||seat.id!==i+1||typeof seat.name!=='string'||seat.name.length>40||!validValue(seat.pre)||!validValue(seat.post))throw Error('教师记录不正确');
+    return {id:i+1,name:seat.name,pre:seat.pre,post:seat.post};
+  });
+  return {version:1,seats};
+}
+function load(){
+  try{const raw=localStorage.getItem(STORAGE_KEY);data=raw?validate(JSON.parse(raw)):freshData();storageLocked=false;$('storage-warning').hidden=true;}
+  catch(error){data=freshData();storageLocked=true;$('storage-warning').hidden=false;$('storage-warning').textContent='检测到本机已有数据无法读取。为了避免覆盖，当前禁止新提交；请在统计页恢复有效备份，或确认重置所有数据。';}
+}
+function save(next,{allowReplace=false}={}){
+  if(storageLocked&&!allowReplace){notify('原有数据无法读取，请先恢复备份或重置');return false;}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));data=next;storageLocked=false;$('storage-warning').hidden=true;$('save-status').textContent='已自动保存到当前设备的浏览器';return true}
+  catch(error){$('save-status').textContent='保存失败：浏览器存储不可用';notify('保存失败，请检查浏览器存储空间或隐私设置');return false}
+}
+function notify(message){const el=$('toast');el.textContent=message;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800);}
+function counts(){const result={pre:0,post:0,paired:0,up:0,same:0,down:0,preCounts:[0,0,0,0,0],postCounts:[0,0,0,0,0],preSum:0,postSum:0};for(const seat of data.seats){if(seat.pre){result.pre++;result.preCounts[seat.pre-1]++}if(seat.post){result.post++;result.postCounts[seat.post-1]++}if(seat.pre&&seat.post){result.paired++;result.preSum+=seat.pre;result.postSum+=seat.post;if(seat.post>seat.pre)result.up++;else if(seat.post<seat.pre)result.down++;else result.same++}}return result}
+function weatherLabel(v){return v?WEATHER[v-1].emoji+' '+WEATHER[v-1].name:'— 未填写'}
+function trend(pre,post){if(!pre||!post)return {text:'待完成两个阶段',cls:''};const delta=post-pre;return delta>0?{text:'📈 上升 +'+delta,cls:'up'}:delta<0?{text:'📉 下降 '+delta,cls:'down'}:{text:'→ 保持不变',cls:'same'}}
+function percent(part,total){return total?(part/total*100).toFixed(1)+'%':'—'}
+function mean(sum,count){return count?(sum/count).toFixed(2):'—'}
+function renderBadges(){const c=counts(),n=data.seats.length;$('capacity-badge').textContent='1 个教师班 · '+n+' 个席位';$('badge-pre').textContent=c.pre+'/'+n;$('badge-post').textContent=c.post+'/'+n}
+function renderCollect(){
+  const phase=tab==='post'?'post':'pre',n=data.seats.length,count=data.seats.filter(s=>s[phase]).length,seat=data.seats[selected-1]||data.seats[0];
+  selected=seat.id;$('phase-heading').textContent=(phase==='pre'?'课前':'课后')+' · 选择老师';$('phase-progress').textContent=count+' / '+n+' 已填';
+  $('phase-bar').setAttribute('aria-valuemax',n);$('phase-bar').setAttribute('aria-valuenow',count);$('phase-bar-fill').style.width=(count/n*100)+'%';
+  $('remove-seat').disabled=n<=1||Boolean(data.seats[n-1].name||data.seats[n-1].pre||data.seats[n-1].post);$('add-seat').disabled=n>=MAX_SEATS;
+  $('seat-grid').innerHTML=data.seats.map(s=>'<button class="seat '+(s[phase]?'done':'')+'" type="button" data-seat="'+s.id+'" aria-pressed="'+(s.id===selected)+'" aria-label="'+s.id+'号'+(s.name?'，'+safeText(s.name):'，姓名空白')+'，'+(s[phase]?'已填写':'未填写')+'"><strong>'+s.id+' 号</strong><small>'+(s.name?safeText(s.name):'姓名待填')+'</small><small>'+(s[phase]?'✓ 本阶段已填':'本阶段待填')+'</small></button>').join('');
+  $('selected-heading').textContent=selected+' 号老师';$('teacher-name').value=seat.name;$('choice-tag').textContent=seat[phase]?'已选：'+weatherLabel(seat[phase]):'尚未选择';
+  $('weather-grid').innerHTML=WEATHER.map(w=>'<button class="weather-card" type="button" data-value="'+w.value+'" aria-pressed="'+(seat[phase]===w.value)+'" aria-label="'+w.name+'，状态值'+w.value+'"><span class="weather-emoji" aria-hidden="true">'+w.emoji+'</span><span><span class="weather-name">'+w.name+'</span><span class="weather-desc" style="display:block">'+w.desc+'</span></span><span class="weather-status">'+(seat[phase]===w.value?'✓ 已选':'选择')+'</span></button>').join('');
+  $('collect-tip').textContent=count===n?'当前阶段已全部提交。可以点击席位修改，或切换至另一阶段。':'点击天气即保存，并自动选中下一位未填老师。';
+}
+function renderStats(){
+  const c=counts(),n=data.seats.length,metric=[['课前已填写',c.pre,c.pre+'/'+n,'same'],['课后已填写',c.post,c.post+'/'+n,'up'],['前后已配对',c.paired,'同一老师两个阶段均填',''],['状态上升',c.up,percent(c.up,c.paired)+' 的配对老师','up'],['保持不变',c.same,percent(c.same,c.paired)+' 的配对老师','same'],['状态下降',c.down,percent(c.down,c.paired)+' 的配对老师','down']];
+  $('metric-grid').innerHTML=metric.map(m=>'<div class="metric"><span class="muted">'+m[0]+'</span><strong class="'+m[3]+'">'+m[1]+'</strong><small>'+m[2]+'</small></div>').join('');
+  $('distribution-body').innerHTML=WEATHER.map((w,i)=>'<tr><td>'+w.emoji+' '+w.name+'</td><td>'+c.preCounts[i]+' 人 · '+percent(c.preCounts[i],c.pre)+'</td><td>'+c.postCounts[i]+' 人 · '+percent(c.postCounts[i],c.post)+'</td></tr>').join('');
+  $('paired-note').textContent=c.paired?'已配对 '+c.paired+' 人：课前平均 '+mean(c.preSum,c.paired)+'，课后平均 '+mean(c.postSum,c.paired)+'，平均变化 '+mean(c.postSum-c.preSum,c.paired)+'。未填不按 0 计算。':'暂无前后均填写的老师。只有同一席位两次填写后，才计算变化。';
+  $('detail-count').textContent=n+' 个席位';
+  $('detail-body').innerHTML=data.seats.map(s=>{const t=trend(s.pre,s.post);return '<tr><td>'+s.id+' 号</td><td>'+safeText(s.name||'— 待填写')+'</td><td>'+weatherLabel(s.pre)+'</td><td>'+weatherLabel(s.post)+'</td><td class="'+t.cls+'">'+t.text+'</td></tr>'}).join('');
+  $('chart-empty').hidden=c.pre+c.post>0;const missing=typeof Chart==='undefined';$('chart-error').hidden=!missing;$('chart-wrap').hidden=missing;if(missing)return;
+  if(chart){chart.data.datasets[0].data=c.preCounts;chart.data.datasets[1].data=c.postCounts;chart.update();return}
+  chart=new Chart($('weather-chart'),{type:'bar',data:{labels:WEATHER.map(w=>w.name),datasets:[{label:'课前',data:c.preCounts,backgroundColor:'#4c92d3',borderRadius:5,maxBarThickness:43},{label:'课后',data:c.postCounts,backgroundColor:'#34b995',borderRadius:5,maxBarThickness:43}]},options:{responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion: reduce)').matches?false:{duration:180},plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+'：'+ctx.parsed.y+' 人'}}},scales:{y:{beginAtZero:true,ticks:{precision:0},title:{display:true,text:'人数'}},x:{grid:{display:false}}}}});
+}
+function render(){renderBadges();if(tab==='stats')renderStats();else renderCollect()}
+function switchTab(next){tab=next;document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===next;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});$('collect-view').hidden=next==='stats';$('stats-view').hidden=next!=='stats';if(next!=='stats')$('collect-view').setAttribute('aria-labelledby','tab-'+next);render()}
+function chooseWeather(value){if(storageLocked)return;const next=structuredClone(data);next.seats[selected-1][tab]=value;if(!save(next))return;const saved=selected;const remaining=data.seats.find(s=>!s[tab]&&s.id>saved)||data.seats.find(s=>!s[tab]);if(remaining)selected=remaining.id;render();notify(saved+' 号老师的'+(tab==='pre'?'课前':'课后')+'心情已保存')}
+function setName(value){const next=structuredClone(data);next.seats[selected-1].name=value.slice(0,40);if(!save(next))return;const button=$('seat-grid').querySelector('[data-seat="'+selected+'"]');if(button){button.querySelectorAll('small')[0].textContent=value||'姓名待填';button.setAttribute('aria-label',selected+'号，'+(value||'姓名空白')+'，'+(next.seats[selected-1][tab]?'已填写':'未填写'))}}
+function csvCell(v){let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function csv(){const rows=[['席位','老师姓名','课前选择','课前数值(1-5)','课后选择','课后数值(1-5)','状态变化','变化值(课后-课前)']];for(const s of data.seats){rows.push([s.id,s.name, s.pre?WEATHER[s.pre-1].name:'未填写',s.pre||'',s.post?WEATHER[s.post-1].name:'未填写',s.post||'',trend(s.pre,s.post).text,s.pre&&s.post?s.post-s.pre:''])}return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')}
+function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
+function timestamp(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function askConfirm({title,message,needsText=false,action}){$('confirm-title').textContent=title;$('confirm-message').textContent=message;$('confirm-label').hidden=!needsText;$('confirm-input').hidden=!needsText;$('confirm-input').value='';$('confirm-yes').disabled=needsText;confirmAction=action;$('confirm-dialog').showModal()}
+async function importBackup(file){if(!file)return;if(file.size>1024*1024){notify('备份文件过大');return}let imported;try{const parsed=JSON.parse(await file.text());if(parsed.app!=='teacher-weather-one-class')throw Error();imported=validate(parsed.data)}catch(error){notify('备份格式不正确，现有数据没有改变');return}askConfirm({title:'恢复教师班备份？',message:'这会用备份替换当前所有老师姓名和课前、课后记录。建议先备份当前数据。',action:()=>{if(!save(imported,{allowReplace:true}))return false;selected=1;render();notify('备份已恢复');return true}})}
+document.querySelectorAll('[data-tab]').forEach(button=>{button.addEventListener('click',()=>switchTab(button.dataset.tab));button.addEventListener('keydown',event=>{const tabs=[...document.querySelectorAll('[data-tab]')],index=tabs.indexOf(button);let next;if(event.key==='ArrowRight')next=(index+1)%3;if(event.key==='ArrowLeft')next=(index+2)%3;if(event.key==='Home')next=0;if(event.key==='End')next=2;if(next!==undefined){event.preventDefault();tabs[next].focus();switchTab(tabs[next].dataset.tab)}})});
+$('seat-grid').addEventListener('click',event=>{const b=event.target.closest('[data-seat]');if(!b)return;selected=Number(b.dataset.seat);renderCollect()});
+$('weather-grid').addEventListener('click',event=>{const b=event.target.closest('[data-value]');if(b&&['pre','post'].includes(tab))chooseWeather(Number(b.dataset.value))});
+$('teacher-name').addEventListener('input',event=>setName(event.target.value));
+$('add-seat').addEventListener('click',()=>{const next=structuredClone(data);next.seats.push(blankSeat(next.seats.length+1));if(save(next)){render();notify('已添加一个空白席位')}});
+$('remove-seat').addEventListener('click',()=>{const last=data.seats.at(-1);if(data.seats.length<=1||last.name||last.pre||last.post)return;const next=structuredClone(data);next.seats.pop();if(save(next)){selected=Math.min(selected,next.seats.length);render();notify('已减少末尾空白席位')}});
+$('export-csv').addEventListener('click',()=>{download(csv(),'text/csv;charset=utf-8','教师班心情问卷_'+timestamp()+'.csv');notify('CSV 报表已导出')});
+$('export-backup').addEventListener('click',()=>{download(JSON.stringify({app:'teacher-weather-one-class',exportedAt:new Date().toISOString(),data},null,2),'application/json','教师班心情问卷备份_'+timestamp()+'.json');notify('数据备份已导出')});
+$('import-backup').addEventListener('click',()=>$('backup-file').click());$('backup-file').addEventListener('change',event=>{const file=event.target.files[0];event.target.value='';importBackup(file)});
+$('reset-data').addEventListener('click',()=>askConfirm({title:'重置全部教师班数据？',message:'这会清空所有姓名和课前、课后选择，并恢复为 38 个空白席位。建议先导出备份。',needsText:true,action:()=>{if(!save(freshData(),{allowReplace:true}))return false;selected=1;render();notify('全部数据已重置');return true}}));
+$('confirm-input').addEventListener('input',event=>$('confirm-yes').disabled=event.target.value!=='重置');$('confirm-cancel').addEventListener('click',()=>$('confirm-dialog').close());$('confirm-dialog').addEventListener('close',()=>confirmAction=null);
+$('confirm-yes').addEventListener('click',()=>{if(!$('confirm-input').hidden&&$('confirm-input').value!=='重置')return;if(confirmAction&&confirmAction()!==false)$('confirm-dialog').close()});
+window.addEventListener('storage',event=>{if(event.key!==STORAGE_KEY&&event.key!==null)return;$('confirm-dialog').close();load();selected=Math.min(selected,data.seats.length);render();notify('已同步本浏览器其他标签页的更新')});
+window.addEventListener('load',()=>{if(tab==='stats')renderStats()});
+load();switchTab('pre');
+</script>
+</body>
+</html>

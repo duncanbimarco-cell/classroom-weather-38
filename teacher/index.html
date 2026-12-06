@@ -41,6 +41,7 @@
         <h2>记录此刻的心情天气</h2>
         <p class="muted">请从名单中选择自己的姓名。课后请选同一个编号，便于统计个人变化。</p>
         <div id="teacher-error" class="error" role="alert" hidden></div>
+        <div id="connection-help" class="warning" hidden>当前手机未能连到云端，填写按钮会保持关闭，记录尚未保存。可先<a href="https://teacher-weather-class-api-20261129.fullostrich.chatgpt.site/api/health" target="_blank" rel="noopener">检测云端地址能否打开</a>；若使用微信内置浏览器，也可在系统浏览器中重试。</div>
         <div id="phase-info" class="notice">正在连接云端问卷…</div>
         <label class="field" for="teacher-seat">选择老师姓名</label>
         <select id="teacher-seat" class="text-input"><option value="">正在加载名单…</option></select>
@@ -56,6 +57,7 @@
       <div id="admin-login" class="panel entry-wrap">
         <div class="eyebrow">授课老师管理入口</div><h2>查看班级统计</h2><p class="muted">请输入您的管理口令。老师扫码填写时不需要此口令。</p>
         <div id="login-error" class="error" role="alert" hidden></div>
+        <p class="muted tiny">如果出现“连接云端失败”，可先<a href="https://teacher-weather-class-api-20261129.fullostrich.chatgpt.site/api/health" target="_blank" rel="noopener">检测云端地址</a>。</p>
         <label class="field" for="admin-code">管理口令</label><input id="admin-code" class="text-input" type="password" autocomplete="off" placeholder="粘贴管理口令">
         <div class="button-row" style="margin-top:16px"><button id="admin-enter" class="btn primary" type="button">进入看板</button><a class="btn" href="./">返回首页</a></div>
       </div>
@@ -96,7 +98,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let surveyCode = new URLSearchParams(location.search).get("code") || localStorage.getItem("teacher_weather_cloud_code") || "";
     const fragmentCode = new URLSearchParams(location.hash.slice(1)).get("key") || "";
     let adminCode = fragmentCode || sessionStorage.getItem("teacher_weather_admin_code") || "";
-    let phase = "pre", open = false, selected = 0, roster = [], cloud = null, chart = null, surveyUrl = "";
+    let phase = "pre", open = false, connectionFailed = false, selected = 0, roster = [], cloud = null, chart = null, surveyUrl = "";
     const esc = text => String(text).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const label = value => value ? WEATHER[value-1].emoji+" "+WEATHER[value-1].name : "— 未填写";
     const phaseLabel = p => p === "pre" ? "课前" : "课后";
@@ -117,7 +119,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function renderTeacher(){
       $("phase-info").className=open?"notice":"warning";
-      $("phase-info").textContent=open?"当前开放："+phaseLabel(phase)+"填写。请选择心情，点击确认后即同步到云端。":"当前问卷暂停填写，请等待授课老师开放。";
+      $("phase-info").textContent=connectionFailed?"未连接到云端，暂时不能提交。":open?"当前开放："+phaseLabel(phase)+"填写。请选择心情，点击确认后即同步到云端。":"当前问卷暂停填写，请等待授课老师开放。";
+      $("connection-help").hidden=!connectionFailed;
       $("submit").disabled=!open||!selected;
       $("submit").textContent="确认提交"+phaseLabel(phase)+"心情";
       weatherCards();
@@ -130,8 +133,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async function loadPhase(){
       showError("teacher-error","");
       $("refresh-phase").disabled=true;
-      try{const d=await api("/api/config");phase=d.phase;open=d.open;roster=d.roster||[];renderRoster();renderTeacher()}
-      catch(e){open=false;renderTeacher();showError("teacher-error",e.message)}
+      try{const d=await api("/api/config");phase=d.phase;open=d.open;connectionFailed=false;roster=d.roster||[];renderRoster();renderTeacher()}
+      catch(e){open=false;connectionFailed=true;renderTeacher();showError("teacher-error",e.message)}
       finally{$("refresh-phase").disabled=false}
     }
     async function submitTeacher(){

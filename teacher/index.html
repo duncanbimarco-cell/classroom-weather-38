@@ -41,7 +41,7 @@
         <h2>记录此刻的心情天气</h2>
         <p class="muted">请从名单中选择自己的姓名。课后请选同一个编号，便于统计个人变化。</p>
         <div id="teacher-error" class="error" role="alert" hidden></div>
-        <div id="connection-help" class="warning" hidden>当前手机未能连到云端，填写按钮会保持关闭，记录尚未保存。可先<a href="https://teacher-weather-class-api-20261129.fullostrich.chatgpt.site/api/health" target="_blank" rel="noopener">检测云端地址能否打开</a>；若使用微信内置浏览器，也可在系统浏览器中重试。</div>
+        <div id="connection-help" class="warning" hidden>当前手机未能连到云端，填写按钮会保持关闭，记录尚未保存。可先<a href="https://teacher-weather-38-duncanbimarco-cell-20261206.netlify.app/api/health" target="_blank" rel="noopener">检测云端地址能否打开</a>；若使用微信内置浏览器，也可在系统浏览器中重试。</div>
         <div id="phase-info" class="notice">正在连接云端问卷…</div>
         <label class="field" for="teacher-seat">选择老师姓名</label>
         <select id="teacher-seat" class="text-input"><option value="">正在加载名单…</option></select>
@@ -57,7 +57,7 @@
       <div id="admin-login" class="panel entry-wrap">
         <div class="eyebrow">授课老师管理入口</div><h2>查看班级统计</h2><p class="muted">请输入您的管理口令。老师扫码填写时不需要此口令。</p>
         <div id="login-error" class="error" role="alert" hidden></div>
-        <p class="muted tiny">如果出现“连接云端失败”，可先<a href="https://teacher-weather-class-api-20261129.fullostrich.chatgpt.site/api/health" target="_blank" rel="noopener">检测云端地址</a>。</p>
+        <p class="muted tiny">如果出现“连接云端失败”，可先<a href="https://teacher-weather-38-duncanbimarco-cell-20261206.netlify.app/api/health" target="_blank" rel="noopener">检测云端地址</a>。</p>
         <label class="field" for="admin-code">管理口令</label><input id="admin-code" class="text-input" type="password" autocomplete="off" placeholder="粘贴管理口令">
         <div class="button-row" style="margin-top:16px"><button id="admin-enter" class="btn primary" type="button">进入看板</button><a class="btn" href="./">返回首页</a></div>
       </div>
@@ -86,7 +86,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </script>
   <script>
   (() => {
-    const API = "https://teacher-weather-class-api-20261129.fullostrich.chatgpt.site";
+    const API = "https://teacher-weather-38-duncanbimarco-cell-20261206.netlify.app";
     const WEATHER = [
       {emoji:"⛈️",name:"暴风雨",desc:"压力很大"},
       {emoji:"☁️",name:"多云",desc:"有些疲惫"},
@@ -104,11 +104,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const phaseLabel = p => p === "pre" ? "课前" : "课后";
     function showError(id, message){$(id).textContent=message;$(id).hidden=!message}
     async function api(path, options={}){
-      const headers={"Content-Type":"application/json"};
-      if(options.admin) headers["X-Admin-Code"]=adminCode;
-      else headers["X-Survey-Code"]=surveyCode;
+      const code=options.admin?adminCode:surveyCode;
+      if(!code)throw Error(options.admin?"请输入管理口令。":"问卷链接无效，请重新扫描老师提供的二维码。");
+      const payload=new URLSearchParams(Object.entries({...options.body,code}).map(([key,value])=>[key,String(value)]));
       let res;
-      try{res=await fetch(API+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,cache:"no-store"})}
+      try{res=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:payload.toString(),cache:"no-store"})}
       catch{throw Error("连接云端失败，请检查网络后重试。")}
       const data=await res.json().catch(()=>({message:"云端返回了无效数据"}));
       if(!res.ok||!data.ok)throw Error(data.message||"操作失败，请稍后重试。");

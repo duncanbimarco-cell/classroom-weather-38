@@ -30,8 +30,8 @@
     <section id="landing" class="landing-grid" hidden>
       <div class="panel"><div class="eyebrow">老师填写</div><h2>扫码进入课堂问卷</h2><p class="muted">请扫描授课老师展示的二维码。课前、课后使用同一个二维码，并在名单中选同一个席位，便会形成个人变化记录。</p><p class="tiny muted">如果已经收到专属问卷链接，直接打开链接即可。</p></div>
       <div class="panel"><div class="eyebrow">授课老师</div><h2>查看云端统计</h2><p class="muted">在管理页展示二维码、切换填写阶段，并实时查看全班统计。</p><a class="btn primary" href="?admin=1">进入管理看板</a></div>
-      <div class="panel" style="grid-column:1/-1"><div class="eyebrow">预设教师名单</div><h2>已录入 21 位老师</h2><p class="muted tiny">11 号是“王岩（河北三中）”，12 号是另一位“王岩”。填写时请选好自己的编号。</p>
-        <ol class="roster-preview"><li>1 · 刘绮璇</li><li>2 · 魏静明</li><li>3 · 姚红</li><li>4 · 张东华</li><li>5 · 汪秀华</li><li>6 · 钟静</li><li>7 · 陈腾飞</li><li>8 · 杨晓萌</li><li>9 · 闫大捷</li><li>10 · 阴明</li><li>11 · 王岩（河北三中）</li><li>12 · 王岩</li><li>13 · 连天月</li><li>14 · 刘文娜</li><li>15 · 韩复生</li><li>16 · 孙颖</li><li>17 · 彭锦辉</li><li>18 · 曹京京</li><li>19 · 刁博雅</li><li>20 · 曹峥</li><li>21 · 郑娇娇</li></ol>
+      <div class="panel" style="grid-column:1/-1"><div class="eyebrow">预设教师名单</div><h2>已录入 20 位老师</h2><p class="muted tiny">请核对姓名与编号，课前、课后选择同一位老师。</p>
+        <ol class="roster-preview"><li>1 · 刘绮璇</li><li>2 · 魏静明</li><li>3 · 姚红</li><li>4 · 张东华</li><li>5 · 汪秀华</li><li>6 · 钟静</li><li>7 · 陈腾飞</li><li>8 · 杨晓萌</li><li>9 · 闫大捷</li><li>10 · 阴明</li><li>11 · 王岩</li><li>12 · 连天月</li><li>13 · 刘文娜</li><li>14 · 韩复生</li><li>15 · 孙颖</li><li>16 · 彭锦辉</li><li>17 · 曹京京</li><li>18 · 刁博雅</li><li>19 · 曹峥</li><li>20 · 郑娇娇</li></ol>
       </div>
     </section>
 
@@ -39,7 +39,7 @@
       <div class="panel">
         <div class="eyebrow">教师填写区</div>
         <h2>记录此刻的心情天气</h2>
-        <p class="muted">请从名单中选择自己的姓名。课后请选同一个编号；11 号为王岩（河北三中），12 号为另一位王岩。</p>
+        <p class="muted">请从名单中选择自己的姓名。课后请选同一个编号，便于统计个人变化。</p>
         <div id="teacher-error" class="error" role="alert" hidden></div>
         <div id="phase-info" class="notice">正在连接云端问卷…</div>
         <label class="field" for="teacher-seat">选择老师姓名</label>
@@ -73,7 +73,7 @@
         </div>
         <div class="metrics" id="metrics"></div>
         <section class="panel chart-panel"><h3>五种天气的人数分布</h3><p class="muted tiny">课前、课后同屏对比；只统计已提交记录。</p><div class="chart-wrap" id="chart-wrap"><canvas id="weather-chart" role="img" aria-label="课前课后天气人数对比"></canvas></div><div id="chart-fallback" class="fallback-bars" hidden></div></section>
-        <section class="panel"><div class="eyebrow">个人变化</div><h2>教师填写明细</h2><p class="muted tiny">11 号王岩（河北三中）与 12 号王岩分别统计。</p><div class="table-scroll"><table class="data-table"><thead><tr><th>编号</th><th>老师姓名</th><th>课前</th><th>课后</th><th>状态变化</th><th>操作</th></tr></thead><tbody id="entries-body"></tbody></table></div></section>
+        <section class="panel"><div class="eyebrow">个人变化</div><h2>教师填写明细</h2><p class="muted tiny">按姓名与编号对应课前、课后记录。</p><div class="table-scroll"><table class="data-table"><thead><tr><th>编号</th><th>老师姓名</th><th>课前</th><th>课后</th><th>状态变化</th><th>操作</th></tr></thead><tbody id="entries-body"></tbody></table></div></section>
         <section class="panel"><div class="eyebrow">报表与管理</div><h2>保存调查结果</h2><div class="button-row"><button id="export-csv" class="btn primary" type="button">导出 CSV 报表</button><button id="export-json" class="btn" type="button">下载 JSON 备份</button><button id="reset" class="btn danger" type="button">清空本次调查</button><button id="admin-logout" class="btn" type="button">退出管理</button></div><p class="muted tiny" style="margin-top:15px">之前仅保存在本机的教师版仍可从 <a href="./local/">旧版本地问卷</a> 打开并导出备份；旧版记录不会自动出现在云端。</p></section>
       </div>
     </section>
